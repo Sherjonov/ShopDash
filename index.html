@@ -1,0 +1,3270 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopDash | E-commerce Admin Dashboard</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6C63FF;
+            --primary-dark: #554fd8;
+            --secondary: #10B981;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --info: #3B82F6;
+            --dark: #0F172A;
+            --darker: #0A0F1C;
+            --light: #F8FAFC;
+            --gray-100: #F1F5F9;
+            --gray-200: #E2E8F0;
+            --gray-300: #CBD5E1;
+            --gray-400: #94A3B8;
+            --gray-500: #64748B;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1E293B;
+            --gray-900: #0F172A;
+            --sidebar-width: 260px;
+            --header-height: 70px;
+            --card-radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            color: var(--light);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(var(--primary), var(--secondary));
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(var(--primary-dark), var(--secondary));
+        }
+
+        /* Layout */
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: var(--sidebar-width) 1fr;
+            grid-template-rows: var(--header-height) 1fr;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .dashboard-header {
+            grid-column: 2;
+            grid-row: 1;
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            z-index: 100;
+        }
+
+        /* Sidebar */
+        .dashboard-sidebar {
+            grid-column: 1;
+            grid-row: 1 / span 2;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 30px 20px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            padding: 0 10px;
+            cursor: pointer;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 20px;
+            color: white;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Navigation */
+        .nav-section {
+            margin-bottom: 30px;
+        }
+
+        .nav-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--gray-500);
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            padding: 0 15px;
+        }
+
+        .nav-links {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 14px 20px;
+            color: var(--gray-400);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: var(--transition);
+            font-weight: 500;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--light);
+            transform: translateX(5px);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(135deg, rgba(108, 99, 255, 0.2), rgba(16, 185, 129, 0.2));
+            color: var(--primary);
+            border-left: 3px solid var(--primary);
+        }
+
+        /* Main Content */
+        .dashboard-main {
+            grid-column: 2;
+            grid-row: 2;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        /* Page Styles */
+        .page {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-header p {
+            color: var(--gray-400);
+            font-size: 16px;
+        }
+
+        /* Common Components */
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--card-radius);
+            padding: 25px;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(108, 99, 255, 0.3);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(108, 99, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--light);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        .table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--gray-400);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .table td {
+            padding: 15px;
+            color: var(--gray-300);
+            font-size: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--light);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: var(--light);
+            font-family: 'Inter', sans-serif;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.2);
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-block;
+        }
+
+        .status-completed {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--secondary);
+        }
+
+        .status-pending {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .status-processing {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--info);
+        }
+
+        .status-cancelled {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto;
+            }
+
+            .dashboard-sidebar {
+                position: fixed;
+                left: -100%;
+                top: 0;
+                z-index: 1000;
+                width: 280px;
+                transition: left 0.3s ease;
+            }
+
+            .dashboard-sidebar.active {
+                left: 0;
+            }
+
+            .dashboard-header,
+            .dashboard-main {
+                grid-column: 1;
+            }
+
+            .dashboard-header {
+                padding-left: 70px;
+            }
+
+            .mobile-menu-btn {
+                position: fixed;
+                left: 20px;
+                top: 20px;
+                z-index: 1001;
+                background: linear-gradient(135deg, var(--primary), var(--secondary));
+                color: white;
+                width: 45px;
+                height: 45px;
+                border-radius: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 20px;
+                border: none;
+                cursor: pointer;
+                box-shadow: 0 10px 25px rgba(108, 99, 255, 0.3);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-main {
+                padding: 20px;
+            }
+
+            .grid-2,
+            .grid-3,
+            .grid-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background: rgba(30, 41, 59, 0.95);
+            border-radius: var(--card-radius);
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-header h3 {
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--gray-400);
+            font-size: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            color: var(--light);
+            transform: rotate(90deg);
+        }
+        .search-box {
+    position: relative;
+    width: 450px;
+    display: flex;
+    align-items: center;
+}
+
+.search-box i {
+    position: absolute;
+    left: 18px;
+    color: #94a3b8;
+    font-size: 16px;
+    z-index: 2;
+    transition: all 0.3s;
+}
+
+.search-input {
+    width: 100%;
+    padding: 16px 50px 16px 48px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    color: white;
+    font-size: 15px;
+    font-weight: 500;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(10px);
+}
+
+.search-input:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+.search-input:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.11);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+    transform: translateY(-2px);
+}
+
+.search-input:focus + i {
+    color: var(--primary);
+    transform: scale(1.1);
+}
+
+.search-input::placeholder {
+    color: rgba(148, 163, 184, 0.6);
+    font-weight: 400;
+}
+
+/* Search Suggestions */
+.search-suggestions {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 100%;
+    background: rgba(30, 41, 59, 0.98);
+    backdrop-filter: blur(20px);
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    padding: 12px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1000;
+}
+
+.search-box:focus-within .search-suggestions {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.suggestion-title {
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    padding: 0 8px;
+}
+
+.suggestion-item {
+    padding: 12px 16px;
+    border-radius: 10px;
+    color: #cbd5e1;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.suggestion-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: white;
+    transform: translateX(5px);
+}
+
+.suggestion-item::before {
+    content: "→";
+    color: var(--primary);
+    font-size: 12px;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.suggestion-item:hover::before {
+    opacity: 1;
+}
+
+/* Search Filter Button */
+.search-filter-btn {
+    position: absolute;
+    right: 12px;
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 8px;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+}
+
+.search-filter-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--primary);
+    transform: rotate(15deg);
+}
+
+.search-filter-btn.active {
+    background: var(--primary);
+    color: white;
+    box-shadow: 0 5px 15px rgba(99, 102, 241, 0.3);
+}
+
+/* Search Animation */
+@keyframes searchGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+    50% { box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2); }
+}
+
+.search-input.searching {
+    animation: searchGlow 1.5s infinite;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .search-box {
+        width: 100%;
+    }
+    
+    .search-input {
+        padding: 14px 45px 14px 42px;
+    }
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+/* Theme Toggle */
+.theme-toggle-container {
+    position: relative;
+}
+
+.theme-toggle {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--gray-300);
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.theme-toggle:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.theme-toggle i {
+    position: absolute;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.theme-toggle .fa-moon {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+}
+
+.theme-toggle .fa-sun {
+    opacity: 0;
+    transform: scale(0) rotate(180deg);
+}
+
+.theme-toggle.dark-mode .fa-moon {
+    opacity: 0;
+    transform: scale(0) rotate(-180deg);
+}
+
+.theme-toggle.dark-mode .fa-sun {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+    color: #fbbf24;
+}
+
+.theme-tooltip {
+    position: absolute;
+    bottom: -30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: rgba(30, 41, 59, 0.95);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s;
+    z-index: 1000;
+    pointer-events: none;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+}
+
+.theme-toggle-container:hover .theme-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* Notification Center */
+.notification-container {
+    position: relative;
+}
+
+.notification-btn {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--gray-300);
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.notification-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(245, 158, 11, 0.1);
+}
+
+.notification-count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--darker);
+    z-index: 2;
+}
+
+.notification-pulse {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 24px;
+    height: 24px;
+    background: rgba(245, 158, 11, 0.3);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+    z-index: 1;
+}
+
+@keyframes pulse {
+    0% { transform: scale(0.8); opacity: 1; }
+    70% { transform: scale(1.2); opacity: 0; }
+    100% { transform: scale(0.8); opacity: 0; }
+}
+
+.notification-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 380px;
+    background: rgba(30, 41, 59, 0.98);
+    backdrop-filter: blur(20px);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.notification-container:hover .notification-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.notification-header {
+    padding: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.notification-header h4 {
+    font-size: 16px;
+    font-weight: 700;
+    color: white;
+    margin: 0;
+}
+
+.mark-all-read {
+    background: none;
+    border: none;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 6px;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.mark-all-read:hover {
+    background: rgba(99, 102, 241, 0.1);
+}
+
+.notification-list {
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 10px;
+}
+
+.notification-item {
+    display: flex;
+    gap: 15px;
+    padding: 15px;
+    border-radius: 12px;
+    transition: all 0.3s;
+    margin-bottom: 5px;
+    cursor: pointer;
+}
+
+.notification-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.notification-item.unread {
+    background: rgba(99, 102, 241, 0.05);
+}
+
+.notification-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: white;
+    flex-shrink: 0;
+}
+
+.notification-icon.success {
+    background: linear-gradient(135deg, var(--secondary), #0ea5e9);
+}
+
+.notification-icon.warning {
+    background: linear-gradient(135deg, var(--warning), #f97316);
+}
+
+.notification-icon.info {
+    background: linear-gradient(135deg, var(--info), #8b5cf6);
+}
+
+.notification-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.notification-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: white;
+    margin-bottom: 4px;
+}
+
+.notification-text {
+    font-size: 13px;
+    color: #94a3b8;
+    line-height: 1.4;
+    margin-bottom: 5px;
+}
+
+.notification-time {
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.notification-footer {
+    padding: 15px 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    text-align: center;
+}
+
+.notification-footer a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13px;
+    transition: all 0.3s;
+}
+
+.notification-footer a:hover {
+    color: white;
+}
+
+/* User Profile */
+.user-profile-container {
+    position: relative;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 15px 6px 6px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    min-width: 180px;
+}
+
+.user-profile:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.user-avatar {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+}
+
+.user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.user-status {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--darker);
+}
+
+.user-status.online {
+    background: var(--secondary);
+}
+
+.user-status.offline {
+    background: var(--gray-400);
+}
+
+.user-status.busy {
+    background: var(--danger);
+}
+
+.user-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.user-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: white;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user-role {
+    font-size: 12px;
+    color: var(--secondary);
+    font-weight: 500;
+}
+
+.user-dropdown-toggle {
+    color: #94a3b8;
+    font-size: 12px;
+    transition: transform 0.3s;
+}
+
+.user-profile:hover .user-dropdown-toggle {
+    transform: translateY(2px);
+}
+
+/* User Dropdown */
+.user-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 280px;
+    background: rgba(30, 41, 59, 0.98);
+    backdrop-filter: blur(20px);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.user-profile-container:hover .user-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.dropdown-header {
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.dropdown-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+}
+
+.dropdown-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.dropdown-user-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.dropdown-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 4px;
+}
+
+.dropdown-email {
+    font-size: 13px;
+    color: #94a3b8;
+}
+
+.dropdown-divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.1);
+    margin: 10px 0;
+}
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 14px;
+    transition: all 0.3s;
+    cursor: pointer;
+}
+
+.dropdown-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: white;
+    padding-left: 25px;
+}
+
+.dropdown-item i {
+    width: 20px;
+    color: #94a3b8;
+    font-size: 15px;
+}
+
+.dropdown-item:hover i {
+    color: var(--primary);
+}
+
+.dropdown-item.logout {
+    color: #ef4444;
+}
+
+.dropdown-item.logout:hover {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .header-actions {
+        gap: 10px;
+    }
+    
+    .user-profile {
+        min-width: auto;
+        padding: 6px;
+    }
+    
+    .user-info {
+        display: none;
+    }
+    
+    .user-dropdown-toggle {
+        display: none;
+    }
+    
+    .notification-dropdown {
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        left: 20px;
+        width: auto;
+    }
+    
+    .user-dropdown {
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        left: 20px;
+        width: auto;
+    }
+}
+
+/* Animation for notifications */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.notification-item {
+    animation: slideIn 0.3s ease forwards;
+}
+
+    </style>
+</head>
+
+<body>
+    <!-- Mobile Menu Button -->
+<div>
+
+</div>
+
+    <!-- Dashboard Container -->
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar" id="sidebar">
+            <div class="sidebar-logo" onclick="showPage('dashboard')">
+                <div class="logo-icon">SD</div>
+                <div class="logo-text">ShopDash</div>
+            </div>
+
+            <!-- Main Navigation -->
+            <div class="nav-section">
+                <h4 class="nav-title">ASOSIY</h4>
+                <ul class="nav-links">
+                    <li class="nav-item">
+                        <a class="nav-link active" onclick="showPage('dashboard')">
+                            <i class="fas fa-home"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="showPage('orders')">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span>Buyurtmalar</span>
+                            <span class="badge-new" id="orderBadge"
+                                style="margin-left: auto; background: var(--secondary); color: white; font-size: 10px; padding: 3px 8px; border-radius: 10px; font-weight: 700;">12</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="showPage('products')">
+                            <i class="fas fa-box"></i>
+                            <span>Mahsulotlar</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="showPage('customers')">
+                            <i class="fas fa-users"></i>
+                            <span>Mijozlar</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Analytics -->
+            <div class="nav-section">
+                <h4 class="nav-title">ANALITIKA</h4>
+                <ul class="nav-links">
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="showPage('reports')">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Hisobotlar</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="showPage('analytics')">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Analitika</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="showPage('revenue')">
+                            <i class="fas fa-dollar-sign"></i>
+                            <span>Daromad</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Settings -->
+            <div class="nav-section">
+                <h4 class="nav-title">SOZLAMALAR</h4>
+                <ul class="nav-links">
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="showPage('settings')">
+                            <i class="fas fa-cog"></i>
+                            <span>Sozlamalar</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="showPage('notifications')">
+                            <i class="fas fa-bell"></i>
+                            <span>Bildirishnomalar</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" onclick="showPage('support')">
+                            <i class="fas fa-headset"></i>
+                            <span>Qo'llab-quvvatlash</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="card" style="margin-top: 40px; background: rgba(108, 99, 255, 0.1);">
+                <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                    <div
+                        style="width: 50px; height: 50px; border-radius: 12px; background: rgba(108, 99, 255, 0.15); display: flex; align-items: center; justify-content: center; font-size: 24px; color: var(--primary);">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <div>
+                        <div style="font-size: 32px; font-weight: 800; color: white;">+42.8%</div>
+                        <div style="color: var(--gray-400); font-size: 14px;">Oylik o'sish</div>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 5px; color: var(--secondary); font-weight: 600;">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>Tez o'sish</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" class="search-input" placeholder="Qidirish... (mahsulot, mijoz, buyurtma)">
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div class="header-actions">
+                    <!-- Theme Toggle -->
+                    <div class="theme-toggle-container">
+                        <button class="theme-toggle" id="themeToggle" title="Temani o'zgartirish">
+                            <i class="fas fa-moon"></i>
+                            <i class="fas fa-sun"></i>
+                        </button>
+                        <div class="theme-tooltip">Qorong'u rejim</div>
+                    </div>
+            
+                    <!-- Notification Center -->
+                    <div class="notification-container">
+                        <button class="notification-btn" id="notificationBtn" title="Bildirishnomalar">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-count">5</span>
+                            <div class="notification-pulse"></div>
+                        </button>
+                        <div class="notification-dropdown" id="notificationDropdown">
+                            <div class="notification-header">
+                                <h4>Bildirishnomalar</h4>
+                                <button class="mark-all-read" onclick="markAllNotificationsAsRead()">
+                                    <i class="fas fa-check-double"></i> Barchasini o'qilgan deb belgilash
+                                </button>
+                            </div>
+                            <div class="notification-list">
+                                <div class="notification-item unread">
+                                    <div class="notification-icon success">
+                                        <i class="fas fa-shopping-cart"></i>
+                                    </div>
+                                    <div class="notification-content">
+                                        <div class="notification-title">Yangi buyurtma</div>
+                                        <div class="notification-text">#ORD-7845 buyurtmasi qabul qilindi</div>
+                                        <div class="notification-time">5 daqiqa oldin</div>
+                                    </div>
+                                </div>
+                                <div class="notification-item unread">
+                                    <div class="notification-icon warning">
+                                        <i class="fas fa-dollar-sign"></i>
+                                    </div>
+                                    <div class="notification-content">
+                                        <div class="notification-title">To'lov tasdiqlandi</div>
+                                        <div class="notification-text">$245.99 miqdoridagi to'lov muvaffaqiyatli</div>
+                                        <div class="notification-time">1 soat oldin</div>
+                                    </div>
+                                </div>
+                                <div class="notification-item">
+                                    <div class="notification-icon info">
+                                        <i class="fas fa-user-plus"></i>
+                                    </div>
+                                    <div class="notification-content">
+                                        <div class="notification-title">Yangi mijoz</div>
+                                        <div class="notification-text">John Doe ro'yxatdan o'tdi</div>
+                                        <div class="notification-time">3 soat oldin</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="notification-footer">
+                                <a href="#" onclick="showPage('notifications')">Barchasini ko'rish</a>
+                            </div>
+                        </div>
+                    </div>
+            
+                    <!-- User Profile -->
+                    <div class="user-profile-container">
+                        <div class="user-profile" id="userProfile">
+                            <div class="user-avatar">
+                                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sherjonov" alt="Avatar">
+                                <div class="user-status online"></div>
+                            </div>
+                            <div class="user-info">
+                                <div class="user-name">Sherjonov Abduaziz</div>
+                                <div class="user-role">Super Admin</div>
+                            </div>
+                            <div class="user-dropdown-toggle">
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="user-dropdown" id="userDropdown">
+                            <div class="dropdown-header">
+                                <div class="dropdown-avatar">
+                                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sherjonov" alt="Avatar">
+                                </div>
+                                <div class="dropdown-user-info">
+                                    <div class="dropdown-name">Sherjonov Abduaziz</div>
+                                    <div class="dropdown-email">abduaziz@shopdash.com</div>
+                                </div>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item" onclick="showPage('settings')">
+                                <i class="fas fa-user"></i>
+                                <span>Mening profilim</span>
+                            </a>
+                            <a href="#" class="dropdown-item" onclick="showPage('settings')">
+                                <i class="fas fa-cog"></i>
+                                <span>Sozlamalar</span>
+                            </a>
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>Xavfsizlik</span>
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-life-ring"></i>
+                                <span>Yordam markazi</span>
+                            </a>
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Dastur haqida</span>
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item logout">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>Tizimdan chiqish</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </header>
+
+        <!-- Main Content - Pages -->
+        <main class="dashboard-main">
+            <!-- Dashboard Page -->
+            <div id="page-dashboard" class="page active">
+                <div class="page-header">
+                    <h1>Dashboardga Xush Kelibsiz! 👋</h1>
+                    <p>Bugungi statistika va analytics ma'lumotlari</p>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid-4">
+                    <div class="card">
+                        <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                            <div
+                                style="width: 50px; height: 50px; border-radius: 12px; background: rgba(108, 99, 255, 0.15); display: flex; align-items: center; justify-content: center; font-size: 24px; color: var(--primary);">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <div>
+                                <div style="font-size: 32px; font-weight: 800; color: white;">$24,580</div>
+                                <div style="color: var(--gray-400); font-size: 14px;">Umumiy Daromad</div>
+                            </div>
+                        </div>
+                        <div
+                            style="display: flex; align-items: center; gap: 5px; color: var(--secondary); font-weight: 600;">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>+12.5% o'tgan oydan</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                            <div
+                                style="width: 50px; height: 50px; border-radius: 12px; background: rgba(16, 185, 129, 0.15); display: flex; align-items: center; justify-content: center; font-size: 24px; color: var(--secondary);">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div>
+                                <div style="font-size: 32px; font-weight: 800; color: white;">2,458</div>
+                                <div style="color: var(--gray-400); font-size: 14px;">Faol Mijozlar</div>
+                            </div>
+                        </div>
+                        <div
+                            style="display: flex; align-items: center; gap: 5px; color: var(--secondary); font-weight: 600;">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>+8.2% yangi mijozlar</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                            <div
+                                style="width: 50px; height: 50px; border-radius: 12px; background: rgba(245, 158, 11, 0.15); display: flex; align-items: center; justify-content: center; font-size: 24px; color: var(--warning);">
+                                <i class="fas fa-box"></i>
+                            </div>
+                            <div>
+                                <div style="font-size: 32px; font-weight: 800; color: white;">1,245</div>
+                                <div style="color: var(--gray-400); font-size: 14px;">Buyurtmalar</div>
+                            </div>
+                        </div>
+                        <div
+                            style="display: flex; align-items: center; gap: 5px; color: var(--secondary); font-weight: 600;">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>+5.3% faollik</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                            <div
+                                style="width: 50px; height: 50px; border-radius: 12px; background: rgba(59, 130, 246, 0.15); display: flex; align-items: center; justify-content: center; font-size: 24px; color: var(--info);">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div>
+                                <div style="font-size: 32px; font-weight: 800; color: white;">94.2%</div>
+                                <div style="color: var(--gray-400); font-size: 14px;">Muvaffaqiyat Darajasi</div>
+                            </div>
+                        </div>
+                        <div
+                            style="display: flex; align-items: center; gap: 5px; color: var(--secondary); font-weight: 600;">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>+2.1% sifat</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="grid-2" style="margin-top: 30px;">
+                    <div class="card">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                            <h3 style="font-size: 18px; font-weight: 700; color: white;">Sotuvlar Statistikasi</h3>
+                            <div style="display: flex; gap: 10px;">
+                                <button class="period-btn"
+                                    style="padding: 8px 16px; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; border-radius: 8px; font-size: 13px; cursor: pointer;">Hafta</button>
+                                <button class="period-btn"
+                                    style="padding: 8px 16px; background: rgba(255, 255, 255, 0.08); color: var(--gray-400); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; font-size: 13px; cursor: pointer;">Oy</button>
+                                <button class="period-btn"
+                                    style="padding: 8px 16px; background: rgba(255, 255, 255, 0.08); color: var(--gray-400); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; font-size: 13px; cursor: pointer;">Yil</button>
+                            </div>
+                        </div>
+                        <div style="height: 300px; width: 100%;">
+                            <canvas id="salesChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                            <h3 style="font-size: 18px; font-weight: 700; color: white;">Daromad Oqimi</h3>
+                            <div style="display: flex; gap: 10px;">
+                                <button class="period-btn"
+                                    style="padding: 8px 16px; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; border-radius: 8px; font-size: 13px; cursor: pointer;">Hafta</button>
+                                <button class="period-btn"
+                                    style="padding: 8px 16px; background: rgba(255, 255, 255, 0.08); color: var(--gray-400); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; font-size: 13px; cursor: pointer;">Oy</button>
+                                <button class="period-btn"
+                                    style="padding: 8px 16px; background: rgba(255, 255, 255, 0.08); color: var(--gray-400); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; font-size: 13px; cursor: pointer;">Yil</button>
+                            </div>
+                        </div>
+                        <div style="height: 300px; width: 100%;">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Orders -->
+                <div class="card" style="margin-top: 30px;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                        <h3 style="font-size: 18px; font-weight: 700; color: white;">So'nggi Buyurtmalar</h3>
+                        <a href="#"
+                            style="color: var(--primary); text-decoration: none; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 5px;">
+                            Barchasini Ko'rish <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Buyurtma ID</th>
+                                    <th>Mijoz</th>
+                                    <th>Sana</th>
+                                    <th>Miqdor</th>
+                                    <th>Holat</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTableBody">
+                                <!-- Orders will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orders Page -->
+            <div id="page-orders" class="page">
+                <div class="page-header">
+                    <h1>Buyurtmalar 📦</h1>
+                    <p>Barcha buyurtmalarni boshqarish va kuzatish</p>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                    <button class="btn" onclick="openModal('newOrderModal')">
+                        <i class="fas fa-plus"></i> Yangi Buyurtma
+                    </button>
+
+                    <div style="display: flex; gap: 10px;">
+                        <select class="form-control" style="width: auto;">
+                            <option>Barcha holatlar</option>
+                            <option>Tamomlandi</option>
+                            <option>Jarayonda</option>
+                            <option>Kutilmoqda</option>
+                            <option>Bekor qilindi</option>
+                        </select>
+                        <input type="date" class="form-control" style="width: auto;">
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Mijoz</th>
+                                    <th>Mahsulotlar</th>
+                                    <th>Sana</th>
+                                    <th>Summa</th>
+                                    <th>Holat</th>
+                                    <th>Harakatlar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allOrdersTable">
+                                <!-- All orders will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Page -->
+            <div id="page-products" class="page">
+                <div class="page-header">
+                    <h1>Mahsulotlar 🛍️</h1>
+                    <p>Mahsulotlar katalogini boshqarish</p>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                    <button class="btn" onclick="openModal('newProductModal')">
+                        <i class="fas fa-plus"></i> Yangi Mahsulot
+                    </button>
+
+                    <div style="display: flex; gap: 10px;">
+                        <select class="form-control" style="width: auto;">
+                            <option>Barcha kategoriyalar</option>
+                            <option>Elektronika</option>
+                            <option>Kiyim-kechak</option>
+                            <option>Kitoblar</option>
+                            <option>Uy-ro'zg'or</option>
+                        </select>
+                        <input type="text" class="form-control" placeholder="Qidirish..." style="width: 200px;">
+                    </div>
+                </div>
+
+                <div class="grid-3" id="productsGrid">
+                    <!-- Products will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Customers Page -->
+            <div id="page-customers" class="page">
+                <div class="page-header">
+                    <h1>Mijozlar 👥</h1>
+                    <p>Barcha mijozlar ro'yxati va statistika</p>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                    <div class="grid-4" style="width: 100%; gap: 15px;">
+                        <div class="card" style="text-align: center;">
+                            <div style="font-size: 32px; font-weight: 800; color: white; margin-bottom: 10px;">2,458
+                            </div>
+                            <div style="color: var(--gray-400);">Umumiy Mijozlar</div>
+                        </div>
+                        <div class="card" style="text-align: center;">
+                            <div
+                                style="font-size: 32px; font-weight: 800; color: var(--secondary); margin-bottom: 10px;">
+                                1,234</div>
+                            <div style="color: var(--gray-400);">Faol Mijozlar</div>
+                        </div>
+                        <div class="card" style="text-align: center;">
+                            <div style="font-size: 32px; font-weight: 800; color: var(--primary); margin-bottom: 10px;">
+                                $48,920</div>
+                            <div style="color: var(--gray-400);">Umumiy Sarf</div>
+                        </div>
+                        <div class="card" style="text-align: center;">
+                            <div style="font-size: 32px; font-weight: 800; color: var(--warning); margin-bottom: 10px;">
+                                4.8★</div>
+                            <div style="color: var(--gray-400);">O'rtacha Reyting</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Mijoz</th>
+                                    <th>Telefon</th>
+                                    <th>Email</th>
+                                    <th>Buyurtmalar</th>
+                                    <th>Umumiy Sarf</th>
+                                    <th>Oxirgi Faollik</th>
+                                    <th>Harakatlar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customersTable">
+                                <!-- Customers will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Page -->
+            <div id="page-reports" class="page">
+                <div class="page-header">
+                    <h1>Hisobotlar 📊</h1>
+                    <p>Detallangan hisobotlar va analitika</p>
+                </div>
+
+                <div class="grid-2" style="margin-bottom: 25px;">
+                    <div class="card">
+                        <h3 style="margin-bottom: 20px; color: white;">Hisobot Turini Tanlang</h3>
+                        <div class="form-group">
+                            <select class="form-control" id="reportType">
+                                <option value="sales">Sotuvlar Hisoboti</option>
+                                <option value="revenue">Daromad Hisoboti</option>
+                                <option value="customers">Mijozlar Hisoboti</option>
+                                <option value="products">Mahsulotlar Hisoboti</option>
+                                <option value="inventory">Inventar Hisoboti</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Boshlang'ich Sana</label>
+                            <input type="date" class="form-control" id="startDate">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Yakuniy Sana</label>
+                            <input type="date" class="form-control" id="endDate">
+                        </div>
+                        <button class="btn" onclick="generateReport()" style="width: 100%;">
+                            <i class="fas fa-file-download"></i> Hisobot Yaratish
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 20px; color: white;">Hisobot Ma'lumotlari</h3>
+                        <div id="reportPreview"
+                            style="height: 300px; display: flex; align-items: center; justify-content: center; color: var(--gray-400);">
+                            <div style="text-align: center;">
+                                <i class="fas fa-chart-bar"
+                                    style="font-size: 48px; margin-bottom: 15px; color: var(--primary);"></i>
+                                <p>Hisobot parametrlarini tanlang va<br>"Hisobot Yaratish" tugmasini bosing</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom: 20px; color: white;">So'nggi Hisobotlar</h3>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Hisobot Nomi</th>
+                                    <th>Davr</th>
+                                    <th>Yaratilgan Sana</th>
+                                    <th>Format</th>
+                                    <th>Harakatlar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Sotuvlar Hisoboti - Mart 2024</td>
+                                    <td>01.03.2024 - 31.03.2024</td>
+                                    <td>01.04.2024</td>
+                                    <td>PDF</td>
+                                    <td>
+                                        <button class="btn" style="padding: 8px 16px; font-size: 13px;">
+                                            <i class="fas fa-download"></i> Yuklab Olish
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Daromad Tahlili - Q1 2024</td>
+                                    <td>01.01.2024 - 31.03.2024</td>
+                                    <td>05.04.2024</td>
+                                    <td>Excel</td>
+                                    <td>
+                                        <button class="btn" style="padding: 8px 16px; font-size: 13px;">
+                                            <i class="fas fa-download"></i> Yuklab Olish
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Page -->
+            <div id="page-analytics" class="page">
+                <div class="page-header">
+                    <h1>Analitika 📈</h1>
+                    <p>Detallangan tahlil va trendlar</p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 style="margin-bottom: 20px; color: white;">Traffic Sources</h3>
+                        <div style="height: 250px;">
+                            <canvas id="trafficChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 20px; color: white;">Conversion Rate</h3>
+                        <div style="height: 250px;">
+                            <canvas id="conversionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 25px;">
+                    <h3 style="margin-bottom: 20px; color: white;">Performance Metrics</h3>
+                    <div class="grid-4" style="text-align: center;">
+                        <div>
+                            <div style="font-size: 24px; font-weight: 800; color: var(--primary);">3.2%</div>
+                            <div style="color: var(--gray-400); font-size: 14px;">Conversion Rate</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 24px; font-weight: 800; color: var(--secondary);">$45.20</div>
+                            <div style="color: var(--gray-400); font-size: 14px;">Avg. Order Value</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 24px; font-weight: 800; color: var(--warning);">2.4m</div>
+                            <div style="color: var(--gray-400); font-size: 14px;">Sessions</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 24px; font-weight: 800; color: var(--info);">18.5s</div>
+                            <div style="color: var(--gray-400); font-size: 14px;">Avg. Session Duration</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Revenue Page -->
+            <div id="page-revenue" class="page">
+                <div class="page-header">
+                    <h1>Daromad 💰</h1>
+                    <p>Moliyaviy ma'lumotlar va daromad tahlili</p>
+                </div>
+
+                <div class="grid-3">
+                    <div class="card">
+                        <div style="text-align: center;">
+                            <div
+                                style="font-size: 42px; font-weight: 800; color: var(--secondary); margin-bottom: 10px;">
+                                $24,580</div>
+                            <div style="color: var(--gray-400);">Joriy Oy Daromadi</div>
+                            <div style="color: var(--secondary); font-weight: 600; margin-top: 10px;">
+                                <i class="fas fa-arrow-up"></i> +12.5% o'tgan oydan
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div style="text-align: center;">
+                            <div style="font-size: 42px; font-weight: 800; color: var(--primary); margin-bottom: 10px;">
+                                $289,450</div>
+                            <div style="color: var(--gray-400);">Yillik Daromad</div>
+                            <div style="color: var(--secondary); font-weight: 600; margin-top: 10px;">
+                                <i class="fas fa-arrow-up"></i> +24.8% o'tgan yildan
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div style="text-align: center;">
+                            <div style="font-size: 42px; font-weight: 800; color: var(--warning); margin-bottom: 10px;">
+                                $45.20</div>
+                            <div style="color: var(--gray-400);">O'rtacha Buyurtma</div>
+                            <div style="color: var(--secondary); font-weight: 600; margin-top: 10px;">
+                                <i class="fas fa-arrow-up"></i> +8.3% o'sish
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 25px;">
+                    <h3 style="margin-bottom: 20px; color: white;">Daromad Trendi (12 oy)</h3>
+                    <div style="height: 300px;">
+                        <canvas id="yearlyRevenueChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div id="page-settings" class="page">
+                <div class="page-header">
+                    <h1>Sozlamalar ⚙️</h1>
+                    <p>Tizim va profil sozlamalari</p>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 style="margin-bottom: 20px; color: white;">Profil Sozlamalari</h3>
+                        <div class="form-group">
+                            <label class="form-label">Ism</label>
+                            <input type="text" class="form-control" value="Sherjonov Abduaziz">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" value="abduaziz@shopdash.com">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Telefon</label>
+                            <input type="tel" class="form-control" value="+998 90 123 45 67">
+                        </div>
+                        <button class="btn">O'zgarishlarni Saqlash</button>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 20px; color: white;">Tizim Sozlamalari</h3>
+                        <div style="margin-bottom: 20px;">
+                            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                                <input type="checkbox" checked style="width: 18px; height: 18px;">
+                                <span>Bildirishnomalarni yoqish</span>
+                            </label>
+                        </div>
+                        <div style="margin-bottom: 20px;">
+                            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                                <input type="checkbox" checked style="width: 18px; height: 18px;">
+                                <span>Qorong'u rejim</span>
+                            </label>
+                        </div>
+                        <div style="margin-bottom: 20px;">
+                            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                                <input type="checkbox" style="width: 18px; height: 18px;">
+                                <span>Ikki bosqichli autentifikatsiya</span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Vaqt zonasi</label>
+                            <select class="form-control">
+                                <option>Asia/Tashkent (UTC+5)</option>
+                                <option>Europe/London (UTC+0)</option>
+                                <option>America/New_York (UTC-5)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 25px;">
+                    <h3 style="margin-bottom: 20px; color: white;">Xavfsizlik</h3>
+                    <div class="grid-3">
+                        <div>
+                            <div style="font-size: 24px; font-weight: 800; color: var(--secondary);">98%</div>
+                            <div style="color: var(--gray-400); font-size: 14px;">Xavfsizlik Darajasi</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 24px; font-weight: 800; color: white;">45 kun</div>
+                            <div style="color: var(--gray-400); font-size: 14px;">So'nggi Audit</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 24px; font-weight: 800; color: white;">0</div>
+                            <div style="color: var(--gray-400); font-size: 14px;">Faol Sessiyalar</div>
+                        </div>
+                    </div>
+                    <button class="btn" style="margin-top: 20px;">
+                        <i class="fas fa-shield-alt"></i> Xavfsizlik Auditini O'tkazish
+                    </button>
+                </div>
+            </div>
+
+            <!-- Notifications Page -->
+            <div id="page-notifications" class="page">
+                <div class="page-header">
+                    <h1>Bildirishnomalar 🔔</h1>
+                    <p>Barcha xabarlar va bildirishnomalar</p>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                    <button class="btn" onclick="markAllAsRead()">
+                        <i class="fas fa-check-double"></i> Barchasini O'qilgan Deb Belgilash
+                    </button>
+                    <button class="btn btn-danger" onclick="clearAllNotifications()">
+                        <i class="fas fa-trash"></i> Barchasini Tozalash
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div id="notificationsList">
+                        <!-- Notifications will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Support Page -->
+            <div id="page-support" class="page">
+                <div class="page-header">
+                    <h1>Qo'llab-quvvatlash 🛠️</h1>
+                    <p>Yordam va qo'llab-quvvatlash markazi</p>
+                </div>
+
+                <div class="grid-3">
+                    <div class="card" style="text-align: center; cursor: pointer;" onclick="openModal('ticketModal')">
+                        <div
+                            style="width: 60px; height: 60px; border-radius: 15px; background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; font-size: 24px; color: white; margin: 0 auto 20px;">
+                            <i class="fas fa-ticket-alt"></i>
+                        </div>
+                        <h3 style="margin-bottom: 10px; color: white;">Yangi Ticket</h3>
+                        <p style="color: var(--gray-400);">Muammo yoki savol uchun yangi ticket yarating</p>
+                    </div>
+
+                    <div class="card" style="text-align: center; cursor: pointer;">
+                        <div
+                            style="width: 60px; height: 60px; border-radius: 15px; background: linear-gradient(135deg, var(--info), var(--secondary)); display: flex; align-items: center; justify-content: center; font-size: 24px; color: white; margin: 0 auto 20px;">
+                            <i class="fas fa-question-circle"></i>
+                        </div>
+                        <h3 style="margin-bottom: 10px; color: white;">FAQ</h3>
+                        <p style="color: var(--gray-400);">Tez-tez so'raladigan savollarga javoblar</p>
+                    </div>
+
+                    <div class="card" style="text-align: center; cursor: pointer;">
+                        <div
+                            style="width: 60px; height: 60px; border-radius: 15px; background: linear-gradient(135deg, var(--warning), var(--secondary)); display: flex; align-items: center; justify-content: center; font-size: 24px; color: white; margin: 0 auto 20px;">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <h3 style="margin-bottom: 10px; color: white;">Qo'llanma</h3>
+                        <p style="color: var(--gray-400);">Platformani qo'llash bo'yicha qo'llanma</p>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-top: 25px;">
+                    <div class="card">
+                        <h3 style="margin-bottom: 20px; color: white;">Support Tickets</h3>
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Ticket ID</th>
+                                        <th>Mavzu</th>
+                                        <th>Holat</th>
+                                        <th>Sana</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>#TICK-7842</td>
+                                        <td>To'lov muammosi</td>
+                                        <td><span class="status-badge status-completed">Yechilgan</span></td>
+                                        <td>12.03.2024</td>
+                                    </tr>
+                                    <tr>
+                                        <td>#TICK-7841</td>
+                                        <td>Mahsulot qaytarish</td>
+                                        <td><span class="status-badge status-processing">Jarayonda</span></td>
+                                        <td>11.03.2024</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 20px; color: white;">Aloqa Ma'lumotlari</h3>
+                        <div style="margin-bottom: 20px;">
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                                <i class="fas fa-envelope" style="color: var(--primary);"></i>
+                                <div>
+                                    <div style="font-weight: 600;">Email</div>
+                                    <div style="color: var(--gray-400);">support@shopdash.com</div>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                                <i class="fas fa-phone" style="color: var(--secondary);"></i>
+                                <div>
+                                    <div style="font-weight: 600;">Telefon</div>
+                                    <div style="color: var(--gray-400);">+998 71 123 45 67</div>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <i class="fas fa-clock" style="color: var(--warning);"></i>
+                                <div>
+                                    <div style="font-weight: 600;">Ish vaqti</div>
+                                    <div style="color: var(--gray-400);">Dushanba - Juma: 9:00 - 18:00</div>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn" style="width: 100%;">
+                            <i class="fas fa-headset"></i> Support bilan Bog'lanish
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="newOrderModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Yangi Buyurtma</h3>
+                <button class="modal-close" onclick="closeModal('newOrderModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Mijoz</label>
+                <select class="form-control">
+                    <option>John Doe</option>
+                    <option>Alice Smith</option>
+                    <option>Michael Johnson</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Mahsulotlar</label>
+                <select class="form-control" multiple style="height: 100px;">
+                    <option>iPhone 14 Pro - $999</option>
+                    <option>Premium T-Shirt - $29.99</option>
+                    <option>JavaScript Mastery - $49.99</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Miqdor</label>
+                <input type="number" class="form-control" value="1" min="1">
+            </div>
+            <button class="btn" style="width: 100%;">Buyurtmani Yaratish</button>
+        </div>
+    </div>
+
+    <div id="newProductModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Yangi Mahsulot</h3>
+                <button class="modal-close" onclick="closeModal('newProductModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Mahsulot Nomi</label>
+                <input type="text" class="form-control" placeholder="Mahsulot nomini kiriting">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Kategoriya</label>
+                <select class="form-control">
+                    <option>Elektronika</option>
+                    <option>Kiyim-kechak</option>
+                    <option>Kitoblar</option>
+                    <option>Uy-ro'zg'or</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Narx</label>
+                <input type="number" class="form-control" placeholder="0.00" step="0.01">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Tavsif</label>
+                <textarea class="form-control" rows="3" placeholder="Mahsulot tavsifi"></textarea>
+            </div>
+            <button class="btn" style="width: 100%;">Mahsulotni Qo'shish</button>
+        </div>
+    </div>
+
+    <div id="ticketModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Yangi Support Ticket</h3>
+                <button class="modal-close" onclick="closeModal('ticketModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Mavzu</label>
+                <input type="text" class="form-control" placeholder="Ticket mavzusi">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Muammo Turi</label>
+                <select class="form-control">
+                    <option>Texnik muammo</option>
+                    <option>To'lov muammosi</option>
+                    <option>Hisob muammosi</option>
+                    <option>Boshqa</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Tavsif</label>
+                <textarea class="form-control" rows="4" placeholder="Muammoni batafsil tavsiflang"></textarea>
+            </div>
+            <button class="btn" style="width: 100%;">Ticket Yaratish</button>
+        </div>
+    </div>
+
+    <script>
+        // Sample Data
+        const sampleData = {
+            orders: [
+                { id: '#ORD-7842', customer: 'John Doe', products: 'iPhone 14 Pro', date: '12.03.2024', amount: '$245.99', status: 'completed' },
+                { id: '#ORD-7841', customer: 'Alice Smith', products: 'Premium T-Shirt', date: '11.03.2024', amount: '$189.50', status: 'processing' },
+                { id: '#ORD-7840', customer: 'Michael Johnson', products: 'JavaScript Mastery', date: '10.03.2024', amount: '$320.75', status: 'completed' },
+                { id: '#ORD-7839', customer: 'Sarah Wilson', products: 'Laptop', date: '09.03.2024', amount: '$145.20', status: 'pending' },
+                { id: '#ORD-7838', customer: 'Robert Brown', products: 'Headphones', date: '08.03.2024', amount: '$89.99', status: 'cancelled' }
+            ],
+            products: [
+                { name: 'iPhone 14 Pro', category: 'Elektronika', price: '$999', sales: 124, rating: 4.8 },
+                { name: 'Premium T-Shirt', category: 'Kiyim-kechak', price: '$29.99', sales: 356, rating: 4.5 },
+                { name: 'JavaScript Mastery', category: 'Kitoblar', price: '$49.99', sales: 89, rating: 4.9 },
+                { name: 'Gaming Laptop', category: 'Elektronika', price: '$1,299', sales: 45, rating: 4.7 },
+                { name: 'Wireless Headphones', category: 'Elektronika', price: '$199', sales: 167, rating: 4.6 },
+                { name: 'Smart Watch', category: 'Elektronika', price: '$299', sales: 98, rating: 4.4 }
+            ],
+            customers: [
+                { name: 'John Doe', phone: '+998 90 123 45 67', email: 'john@example.com', orders: 12, total: '$2,450', lastActive: 'Bugun' },
+                { name: 'Alice Smith', phone: '+998 91 234 56 78', email: 'alice@example.com', orders: 8, total: '$1,890', lastActive: 'Kecha' },
+                { name: 'Michael Johnson', phone: '+998 93 345 67 89', email: 'michael@example.com', orders: 15, total: '$3,750', lastActive: '2 kun oldin' },
+                { name: 'Sarah Wilson', phone: '+998 94 456 78 90', email: 'sarah@example.com', orders: 5, total: '$890', lastActive: '1 hafta oldin' },
+                { name: 'Robert Brown', phone: '+998 95 567 89 01', email: 'robert@example.com', orders: 20, total: '$4,250', lastActive: 'Bugun' }
+            ],
+            notifications: [
+                { title: 'Yangi buyurtma', message: '#ORD-7845 buyurtmasi qabul qilindi', time: '5 daqiqa oldin', read: false },
+                { title: 'To\'lov tasdiqlandi', message: '$245.99 miqdoridagi to\'lov muvaffaqiyatli amalga oshirildi', time: '1 soat oldin', read: false },
+                { title: 'Mahsulot qo\'shildi', message: 'Yangi mahsulot katalogga qo\'shildi', time: '3 soat oldin', read: true },
+                { title: 'Mijoz ro\'yxatdan o\'tdi', message: 'Yangi mijoz saytdan ro\'yxatdan o\'tdi', time: '5 soat oldin', read: true }
+            ]
+        };
+
+        // Page Navigation
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            // Show selected page
+            const page = document.getElementById(`page-${pageId}`);
+            if (page) {
+                page.classList.add('active');
+
+                // Update navigation links
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.remove('active');
+                });
+
+                // Find and activate corresponding nav link
+                const navLink = document.querySelector(`.nav-link[onclick="showPage('${pageId}')"]`);
+                if (navLink) {
+                    navLink.classList.add('active');
+                }
+
+                // Load page data
+                loadPageData(pageId);
+
+                // Close mobile menu
+                if (window.innerWidth <= 1024) {
+                    document.getElementById('sidebar').classList.remove('active');
+                    document.getElementById('mobileMenuBtn').innerHTML = '<i class="fas fa-bars"></i>';
+                }
+            }
+
+            // If page not found, show dashboard
+            if (!page && pageId !== 'dashboard') {
+                showPage('dashboard');
+            }
+        }
+
+        // Load page data
+        function loadPageData(pageId) {
+            switch (pageId) {
+                case 'dashboard':
+                    loadDashboardData();
+                    break;
+                case 'orders':
+                    loadOrdersData();
+                    break;
+                case 'products':
+                    loadProductsData();
+                    break;
+                case 'customers':
+                    loadCustomersData();
+                    break;
+                case 'notifications':
+                    loadNotificationsData();
+                    break;
+            }
+        }
+
+        // Load dashboard data
+        function loadDashboardData() {
+            // Populate orders table
+            const ordersTable = document.getElementById('ordersTableBody');
+            if (ordersTable) {
+                ordersTable.innerHTML = sampleData.orders.map(order => `
+                    <tr>
+                        <td style="color: var(--primary); font-weight: 600;">${order.id}</td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; font-size: 14px; color: white; font-weight: 600;">${order.customer.split(' ').map(n => n[0]).join('')}</div>
+                                <div>${order.customer}</div>
+                            </div>
+                        </td>
+                        <td>${order.date}</td>
+                        <td>${order.amount}</td>
+                        <td>
+                            <span class="status-badge status-${order.status}">
+                                ${order.status === 'completed' ? 'TAMOMLANDI' :
+                        order.status === 'processing' ? 'JARAYONDA' :
+                            order.status === 'pending' ? 'KUTILMOQDA' : 'BEKOR QILINDI'}
+                            </span>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            // Initialize charts
+            initializeCharts();
+        }
+
+        // Load orders data
+        function loadOrdersData() {
+            const table = document.getElementById('allOrdersTable');
+            if (table) {
+                table.innerHTML = sampleData.orders.map(order => `
+                    <tr>
+                        <td style="color: var(--primary); font-weight: 600;">${order.id}</td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; font-size: 14px; color: white; font-weight: 600;">${order.customer.split(' ').map(n => n[0]).join('')}</div>
+                                <div>${order.customer}</div>
+                            </div>
+                        </td>
+                        <td>${order.products}</td>
+                        <td>${order.date}</td>
+                        <td>${order.amount}</td>
+                        <td>
+                            <span class="status-badge status-${order.status}">
+                                ${order.status === 'completed' ? 'TAMOMLANDI' :
+                        order.status === 'processing' ? 'JARAYONDA' :
+                            order.status === 'pending' ? 'KUTILMOQDA' : 'BEKOR QILINDI'}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn" style="padding: 8px 16px; font-size: 13px; margin-right: 5px;">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-secondary" style="padding: 8px 16px; font-size: 13px;">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // Load products data
+        function loadProductsData() {
+            const grid = document.getElementById('productsGrid');
+            if (grid) {
+                grid.innerHTML = sampleData.products.map(product => `
+                    <div class="card">
+                        <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                            <div style="width: 60px; height: 60px; border                  
+                            <div
+  style="
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: white;
+  "
+>
+  <i class="fas fa-box"></i>
+</div>
+
+<div>
+  <h4
+    style="
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: white;
+    "
+  >
+    ${product.name}
+  </h4>
+  <p style="color: var(--gray-400); font-size: 13px;">
+    ${product.category}
+  </p>
+</div>
+</div>
+
+<div
+  style="
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+  "
+>
+  <div style="font-size: 20px; font-weight: 700; color: white;">
+    ${product.price}
+  </div>
+
+  <div
+    style="
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--gray-400);
+      font-size: 13px;
+    "
+  >
+    <i class="fas fa-chart-line"></i>
+    <span>${product.sales} sotuv</span>
+  </div>
+</div>
+
+<div style="margin-top: 15px;">
+  <div style="display: flex; justify-content: space-between;">
+    <button
+      class="btn"
+      style="
+        padding: 8px 16px;
+        font-size: 13px;
+        flex: 1;
+        margin-right: 5px;
+      "
+    >
+      <i class="fas fa-edit"></i> Tahrirlash
+    </button>
+
+    <button
+      class="btn btn-danger"
+      style="
+        padding: 8px 16px;
+        font-size: 13px;
+        flex: 1;
+      "
+    >
+      <i class="fas fa-trash"></i> O'chirish
+    </button>
+  </div>
+</div>
+</div>
+`).join('');
+            }
+        }
+        // Load customers data
+        function loadCustomersData() {
+            const table = document.getElementById('customersTable');
+            if (table) {
+                table.innerHTML = sampleData.customers.map(customer => `
+                <tr>
+                    <td style="color: var(--primary); font-weight: 600;">#CUST-${Math.floor(Math.random() * 10000)}</td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; font-size: 14px; color: white; font-weight: 600;">${customer.name.split(' ').map(n => n[0]).join('')}</div>
+                            <div>${customer.name}</div>
+                        </div>
+                    </td>
+                    <td>${customer.phone}</td>
+                    <td>${customer.email}</td>
+                    <td>${customer.orders}</td>
+                    <td>${customer.total}</td>
+                    <td>${customer.lastActive}</td>
+                    <td>
+                        <button class="btn" style="padding: 8px 16px; font-size: 13px; margin-right: 5px;">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-secondary" style="padding: 8px 16px; font-size: 13px;">
+                            <i class="fas fa-envelope"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+            }
+        }
+
+        // Load notifications data
+        function loadNotificationsData() {
+            const list = document.getElementById('notificationsList');
+            if (list) {
+                list.innerHTML = sampleData.notifications.map(notif => `
+                <div style="padding: 15px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); ${!notif.read ? 'background: rgba(108, 99, 255, 0.1);' : ''}">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                        <h4 style="font-weight: 600; color: white;">${notif.title}</h4>
+                        <span style="color: var(--gray-400); font-size: 12px;">${notif.time}</span>
+                    </div>
+                    <p style="color: var(--gray-400); margin-bottom: 10px;">${notif.message}</p>
+                    ${!notif.read ? '<div style="display: flex; justify-content: flex-end;"><button class="btn" style="padding: 6px 12px; font-size: 12px;" onclick="markAsRead(this)"><i class="fas fa-check"></i> O\'qilgan deb belgilash</button></div>' : ''}
+                </div>
+            `).join('');
+            }
+        }
+
+        // Initialize charts
+        function initializeCharts() {
+            // Sales Chart
+            const salesCtx = document.getElementById('salesChart');
+            if (salesCtx) {
+                new Chart(salesCtx.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyun'],
+                        datasets: [{
+                            label: 'Sotuvlar ($)',
+                            data: [12000, 19000, 15000, 25000, 22000, 30000],
+                            borderColor: '#6C63FF',
+                            backgroundColor: 'rgba(108, 99, 255, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { labels: { color: '#CBD5E1' } } },
+                        scales: {
+                            x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94A3B8' } },
+                            y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94A3B8' } }
+                        }
+                    }
+                });
+            }
+
+            // Revenue Chart
+            const revenueCtx = document.getElementById('revenueChart');
+            if (revenueCtx) {
+                new Chart(revenueCtx.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['Dush', 'Sesh', 'Chor', 'Pay', 'Jum', 'Shan', 'Yak'],
+                        datasets: [{
+                            label: 'Daromad',
+                            data: [4500, 5200, 4800, 6100, 5800, 7300, 6900],
+                            backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { labels: { color: '#CBD5E1' } } },
+                        scales: {
+                            x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94A3B8' } },
+                            y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94A3B8' } }
+                        }
+                    }
+                });
+            }
+
+            // Traffic Chart (Analytics page)
+            const trafficCtx = document.getElementById('trafficChart');
+            if (trafficCtx) {
+                new Chart(trafficCtx.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Google', 'Facebook', 'Instagram', 'Direct', 'Other'],
+                        datasets: [{
+                            data: [40, 25, 15, 12, 8],
+                            backgroundColor: [
+                                'rgba(108, 99, 255, 0.8)',
+                                'rgba(59, 130, 246, 0.8)',
+                                'rgba(236, 72, 153, 0.8)',
+                                'rgba(16, 185, 129, 0.8)',
+                                'rgba(245, 158, 11, 0.8)'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { labels: { color: '#CBD5E1' } } }
+                    }
+                });
+            }
+
+            // Conversion Chart (Analytics page)
+            const conversionCtx = document.getElementById('conversionChart');
+            if (conversionCtx) {
+                new Chart(conversionCtx.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: ['Hafta 1', 'Hafta 2', 'Hafta 3', 'Hafta 4'],
+                        datasets: [{
+                            label: 'Conversion Rate (%)',
+                            data: [2.8, 3.1, 2.9, 3.5],
+                            borderColor: '#10B981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            borderWidth: 3,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { labels: { color: '#CBD5E1' } } },
+                        scales: {
+                            x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94A3B8' } },
+                            y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94A3B8' } }
+                        }
+                    }
+                });
+            }
+
+            // Yearly Revenue Chart (Revenue page)
+            const yearlyCtx = document.getElementById('yearlyRevenueChart');
+            if (yearlyCtx) {
+                new Chart(yearlyCtx.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyun', 'Iyul', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek'],
+                        datasets: [{
+                            label: 'Daromad ($)',
+                            data: [45000, 52000, 48000, 61000, 58000, 73000, 69000, 82000, 78000, 91000, 88000, 95000],
+                            borderColor: '#10B981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            borderWidth: 3,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { labels: { color: '#CBD5E1' } } },
+                        scales: {
+                            x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94A3B8' } },
+                            y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94A3B8' } }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Close modals when clicking outside
+        document.addEventListener('click', function (event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        });
+
+        // Notification functions
+        function markAsRead(button) {
+            button.closest('div').style.background = 'transparent';
+            button.remove();
+
+            // Update badge count
+            const badge = document.querySelector('.notification-badge .badge');
+            if (badge) {
+                let count = parseInt(badge.textContent);
+                if (count > 0) {
+                    badge.textContent = count - 1;
+                    if (count - 1 === 0) {
+                        badge.style.display = 'none';
+                    }
+                }
+            }
+        }
+
+        function markAllAsRead() {
+            document.querySelectorAll('#notificationsList > div').forEach(item => {
+                item.style.background = 'transparent';
+                const button = item.querySelector('button');
+                if (button) button.remove();
+            });
+
+            // Reset badge
+            const badge = document.querySelector('.notification-badge .badge');
+            if (badge) {
+                badge.style.display = 'none';
+            }
+        }
+
+        function clearAllNotifications() {
+            document.getElementById('notificationsList').innerHTML = `
+            <div style="text-align: center; padding: 40px; color: var(--gray-400);">
+                <i class="fas fa-bell-slash" style="font-size: 48px; margin-bottom: 15px; display: block;"></i>
+                <p>Bildirishnomalar yo'q</p>
+            </div>
+        `;
+
+            // Reset badge
+            const badge = document.querySelector('.notification-badge .badge');
+            if (badge) {
+                badge.style.display = 'none';
+            }
+        }
+
+        // Report generation
+        function generateReport() {
+            const type = document.getElementById('reportType').value;
+            const start = document.getElementById('startDate').value;
+            const end = document.getElementById('endDate').value;
+
+            const reportPreview = document.getElementById('reportPreview');
+            if (reportPreview) {
+                reportPreview.innerHTML = `
+                <div style="text-align: center;">
+                    <i class="fas fa-file-pdf" style="font-size: 48px; color: var(--primary); margin-bottom: 15px;"></i>
+                    <h4 style="margin-bottom: 10px; color: white;">Hisobot Tayyor!</h4>
+                    <p style="color: var(--gray-400); margin-bottom: 5px;">Tur: ${document.getElementById('reportType').options[document.getElementById('reportType').selectedIndex].text}</p>
+                    <p style="color: var(--gray-400); margin-bottom: 20px;">Davr: ${start} dan ${end} gacha</p>
+                    <button class="btn" style="margin: 0 5px;">
+                        <i class="fas fa-download"></i> PDF Yuklab Olish
+                    </button>
+                    <button class="btn" style="margin: 0 5px;">
+                        <i class="fas fa-file-excel"></i> Excel Yuklab Olish
+                    </button>
+                </div>
+            `;
+            }
+        }
+
+        // Mobile menu
+        document.getElementById('mobileMenuBtn').addEventListener('click', function () {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('active');
+            this.innerHTML = sidebar.classList.contains('active')
+                ? '<i class="fas fa-times"></i>'
+                : '<i class="fas fa-bars"></i>';
+        });
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function (event) {
+            if (window.innerWidth <= 1024) {
+                const sidebar = document.getElementById('sidebar');
+                const menuBtn = document.getElementById('mobileMenuBtn');
+                if (!sidebar.contains(event.target) && !menuBtn.contains(event.target)) {
+                    sidebar.classList.remove('active');
+                    menuBtn.innerHTML = '<i class="fas fa-bars"></i>';
+                }
+            }
+        });
+
+        // Theme toggle
+        document.getElementById('themeToggle').addEventListener('click', function () {
+            const isDark = document.body.style.background !== 'linear-gradient(135deg, #f8fafc, #e2e8f0)';
+
+            if (isDark) {
+                // Switch to light mode
+                document.body.style.background = 'linear-gradient(135deg, #f8fafc, #e2e8f0)';
+                document.body.style.color = '#1e293b';
+                this.innerHTML = '<i class="fas fa-sun"></i>';
+                this.style.background = 'linear-gradient(135deg, #f59e0b, #fbbf24)';
+
+                // Update cards for light mode
+                document.querySelectorAll('.card').forEach(card => {
+                    card.style.background = 'rgba(255, 255, 255, 0.9)';
+                    card.style.borderColor = 'rgba(0, 0, 0, 0.1)';
+                });
+            } else {
+                // Switch to dark mode
+                document.body.style.background = 'linear-gradient(135deg, #0F172A 0%, #1E293B 100%)';
+                document.body.style.color = '#F8FAFC';
+                this.innerHTML = '<i class="fas fa-moon"></i>';
+                this.style.background = 'rgba(255, 255, 255, 0.1)';
+
+                // Update cards for dark mode
+                document.querySelectorAll('.card').forEach(card => {
+                    card.style.background = 'rgba(255, 255, 255, 0.05)';
+                    card.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                });
+            }
+
+            this.style.transform = 'rotate(180deg)';
+            setTimeout(() => {
+                this.style.transform = 'rotate(0)';
+            }, 300);
+        });
+
+        // User profile dropdown
+        document.getElementById('userProfile').addEventListener('click', function () {
+            const dropdown = document.createElement('div');
+            dropdown.style.cssText = `
+            position: fixed;
+            top: ${this.getBoundingClientRect().bottom + 10}px;
+            right: 30px;
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            min-width: 200px;
+            z-index: 1000;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.3s ease;
+        `;
+
+            dropdown.innerHTML = `
+            <div style="padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                <div style="font-weight: 600; color: white;">Sherjonov Abduaziz</div>
+                <div style="font-size: 12px; color: #94A3B8;">abduaziz@shopdash.com</div>
+            </div>
+            <a href="#" onclick="showPage('settings')" style="display: flex; align-items: center; gap: 10px; padding: 12px; color: #CBD5E1; text-decoration: none; border-radius: 8px; transition: all 0.3s;">
+                <i class="fas fa-user"></i>
+                <span>Profil</span>
+            </a>
+            <a href="#" onclick="showPage('settings')" style="display: flex; align-items: center; gap: 10px; padding: 12px; color: #CBD5E1; text-decoration: none; border-radius: 8px; transition: all 0.3s;">
+                <i class="fas fa-cog"></i>
+                <span>Sozlamalar</span>
+            </a>
+            <a href="#" style="display: flex; align-items: center; gap: 10px; padding: 12px; color: #EF4444; text-decoration: none; border-radius: 8px; transition: all 0.3s; margin-top: 5px;">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Chiqish</span>
+            </a>
+        `;
+
+            // Remove existing dropdown
+            const existingDropdown = document.querySelector('.profile-dropdown');
+            if (existingDropdown) {
+                existingDropdown.remove();
+                return;
+            }
+
+            dropdown.className = 'profile-dropdown';
+            document.body.appendChild(dropdown);
+
+            // Close dropdown when clicking outside
+            setTimeout(() => {
+                const closeDropdown = (e) => {
+                    if (!this.contains(e.target) && !dropdown.contains(e.target)) {
+                        dropdown.remove();
+                        document.removeEventListener('click', closeDropdown);
+                    }
+                };
+                document.addEventListener('click', closeDropdown);
+            }, 0);
+        });
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                const query = this.value.toLowerCase();
+                if (query.length > 2) {
+                    // Show search results
+                    alert(`"${query}" bo'yicha qidirish natijalari:\n\n` +
+                        `• Buyurtmalar: ${sampleData.orders.filter(o =>
+                            o.customer.toLowerCase().includes(query) ||
+                            o.products.toLowerCase().includes(query)).length} ta\n` +
+                        `• Mahsulotlar: ${sampleData.products.filter(p =>
+                            p.name.toLowerCase().includes(query)).length} ta\n` +
+                        `• Mijozlar: ${sampleData.customers.filter(c =>
+                            c.name.toLowerCase().includes(query)).length} ta`);
+                }
+            }
+        });
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function () {
+            // Load dashboard data
+            loadDashboardData();
+
+            // Initialize order badge
+            const orderBadge = document.getElementById('orderBadge');
+            if (orderBadge) {
+                // Update badge every 30 seconds
+                setInterval(() => {
+                    const newCount = Math.floor(Math.random() * 5) + 8;
+                    orderBadge.textContent = newCount;
+                    orderBadge.style.animation = 'none';
+                    setTimeout(() => {
+                        orderBadge.style.animation = 'pulse 0.5s';
+                    }, 10);
+                }, 30000);
+            }
+
+            // Simulate real-time updates
+            setInterval(() => {
+                // Randomly update stats
+                const statCards = document.querySelectorAll('#page-dashboard .grid-4 .card');
+                if (statCards.length >= 4) {
+                    statCards.forEach((card, index) => {
+                        const valueDiv = card.querySelector('div > div:first-child');
+                        if (valueDiv) {
+                            const currentValue = parseFloat(valueDiv.textContent.replace(/[^0-9.]/g, ''));
+                            const change = (Math.random() * 100) - 50;
+                            const newValue = Math.max(0, currentValue + change);
+
+                            if (index === 0) { // Revenue
+                                valueDiv.textContent = '$' + Math.round(newValue).toLocaleString();
+                            } else if (index === 1) { // Customers
+                                valueDiv.textContent = Math.round(newValue).toLocaleString();
+                            } else if (index === 2) { // Orders
+                                valueDiv.textContent = Math.round(newValue).toLocaleString();
+                            } else if (index === 3) { // Success rate
+                                valueDiv.textContent = Math.min(99.9, Math.max(85, newValue)).toFixed(1) + '%';
+                            }
+
+                            // Flash animation
+                            valueDiv.style.color = change >= 0 ? '#10B981' : '#EF4444';
+                            setTimeout(() => {
+                                valueDiv.style.color = '';
+                            }, 1000);
+                        }
+                    });
+                }
+            }, 15000); // Update every 15 seconds
+
+            // Search functionality
+const searchInput = document.getElementById('searchInput');
+const searchFilterBtn = document.getElementById('searchFilterBtn');
+const suggestionItems = document.querySelectorAll('.suggestion-item');
+
+// Initialize search
+function initSearch() {
+    // Search input events
+    searchInput.addEventListener('input', function(e) {
+        const query = e.target.value.trim();
+        if (query.length > 0) {
+            this.classList.add('searching');
+        } else {
+            this.classList.remove('searching');
+        }
+        
+        // Real search logic would go here
+        if (query.length > 2) {
+            console.log('Searching for:', query);
+        }
+    });
+    
+    // Search filter button
+    searchFilterBtn.addEventListener('click', function() {
+        this.classList.toggle('active');
+        showFilterMenu();
+    });
+    
+    // Suggestion items click
+    suggestionItems.forEach(item => {
+        item.addEventListener('click', function() {
+            const searchText = this.dataset.search;
+            searchInput.value = searchText;
+            searchInput.focus();
+            searchInput.classList.add('searching');
+            
+            // Trigger search
+            setTimeout(() => {
+                performSearch(searchText);
+            }, 300);
+        });
+    });
+    
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        // Ctrl+K focus search
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            e.preventDefault();
+            searchInput.focus();
+            searchInput.select();
+        }
+        
+        // Escape clear search
+        if (e.key === 'Escape' && document.activeElement === searchInput) {
+            searchInput.value = '';
+            searchInput.blur();
+        }
+    });
+}
+
+// Show filter menu
+function showFilterMenu() {
+    // Create filter dropdown
+    const filterMenu = document.createElement('div');
+    filterMenu.className = 'filter-menu';
+    filterMenu.innerHTML = `
+        <div style="padding: 15px; min-width: 200px;">
+            <div style="font-weight: 600; color: white; margin-bottom: 10px;">Qidiruv Filteri</div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 8px; font-size: 13px; color: #94a3b8;">Kategoriya:</label>
+                <select style="width: 100%; padding: 8px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: white;">
+                    <option>Barchasi</option>
+                    <option>Mahsulotlar</option>
+                    <option>Mijozlar</option>
+                    <option>Buyurtmalar</option>
+                </select>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #94a3b8;">
+                    <input type="checkbox" style="width: 16px; height: 16px;">
+                    Faqat aktivlar
+                </label>
+            </div>
+            <button style="width: 100%; padding: 10px; background: var(--primary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                Filterni Qo'llash
+            </button>
+        </div>
+    `;
+    
+    // Position and show menu
+    const rect = searchFilterBtn.getBoundingClientRect();
+    filterMenu.style.position = 'fixed';
+    filterMenu.style.top = rect.bottom + 'px';
+    filterMenu.style.right = window.innerWidth - rect.right + 'px';
+    filterMenu.style.background = 'rgba(30, 41, 59, 0.98)';
+    filterMenu.style.backdropFilter = 'blur(20px)';
+    filterMenu.style.borderRadius = '12px';
+    filterMenu.style.border = '1px solid rgba(255, 255, 255, 0.1)';
+    filterMenu.style.boxShadow = '0 15px 35px rgba(0, 0, 0, 0.3)';
+    filterMenu.style.zIndex = '1001';
+    
+    document.body.appendChild(filterMenu);
+    
+    // Close when clicking outside
+    setTimeout(() => {
+        const closeMenu = (e) => {
+            if (!searchFilterBtn.contains(e.target) && !filterMenu.contains(e.target)) {
+                filterMenu.remove();
+                searchFilterBtn.classList.remove('active');
+                document.removeEventListener('click', closeMenu);
+            }
+        };
+        document.addEventListener('click', closeMenu);
+    }, 0);
+}
+
+// Perform search
+function performSearch(query) {
+    // Simulate API call
+    console.log('Searching:', query);
+    // In real app, this would fetch data and display results
+}
+
+// Initialize on load
+document.addEventListener('DOMContentLoaded', initSearch);
+
+            console.log('🚀 ShopDash Dashboard yuklandi!');
+            console.log('Sahifalar: dashboard, orders, products, customers, reports, analytics, revenue, settings, notifications, support');
+        });
+        // Theme toggle functionality
+const themeToggle = document.getElementById('themeToggle');
+const notificationBtn = document.getElementById('notificationBtn');
+const userProfile = document.getElementById('userProfile');
+const notificationDropdown = document.getElementById('notificationDropdown');
+const userDropdown = document.getElementById('userDropdown');
+
+// Initialize theme
+function initTheme() {
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    if (savedTheme === 'light') {
+        document.body.classList.add('light-mode');
+        themeToggle.classList.add('dark-mode');
+    }
+    
+    themeToggle.addEventListener('click', function() {
+        document.body.classList.toggle('light-mode');
+        this.classList.toggle('dark-mode');
+        
+        const isDark = !document.body.classList.contains('light-mode');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        
+        // Show feedback
+        showToast(isDark ? 'Qorong\'u rejim yoqildi' : 'Yorqin rejim yoqildi', 'success');
+    });
+}
+
+// Notification functionality
+function initNotifications() {
+    let isDropdownOpen = false;
+    
+    notificationBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        isDropdownOpen = !isDropdownOpen;
+        notificationDropdown.style.display = isDropdownOpen ? 'block' : 'none';
+        
+        if (isDropdownOpen) {
+            // Reset pulse animation
+            const pulse = document.querySelector('.notification-pulse');
+            pulse.style.animation = 'none';
+            setTimeout(() => {
+                pulse.style.animation = 'pulse 2s infinite';
+            }, 10);
+        }
+    });
+    
+    // Mark notification as read
+    document.querySelectorAll('.notification-item').forEach(item => {
+        item.addEventListener('click', function() {
+            if (this.classList.contains('unread')) {
+                this.classList.remove('unread');
+                updateNotificationCount();
+            }
+        });
+    });
+    
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!notificationBtn.contains(e.target) && !notificationDropdown.contains(e.target)) {
+            notificationDropdown.style.display = 'none';
+            isDropdownOpen = false;
+        }
+    });
+}
+
+// Mark all notifications as read
+function markAllNotificationsAsRead() {
+    document.querySelectorAll('.notification-item.unread').forEach(item => {
+        item.classList.remove('unread');
+    });
+    updateNotificationCount();
+    showToast('Barcha bildirishnomalar o\'qilgan deb belgilandi', 'success');
+}
+
+// Update notification count
+function updateNotificationCount() {
+    const unreadCount = document.querySelectorAll('.notification-item.unread').length;
+    const countElement = document.querySelector('.notification-count');
+    
+    if (countElement) {
+        countElement.textContent = unreadCount;
+        if (unreadCount === 0) {
+            countElement.style.display = 'none';
+            document.querySelector('.notification-pulse').style.display = 'none';
+        } else {
+            countElement.style.display = 'flex';
+            document.querySelector('.notification-pulse').style.display = 'block';
+        }
+    }
+}
+
+// User dropdown functionality
+function initUserDropdown() {
+    userProfile.addEventListener('click', function(e) {
+        e.stopPropagation();
+        userDropdown.classList.toggle('active');
+    });
+    
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!userProfile.contains(e.target) && !userDropdown.contains(e.target)) {
+            userDropdown.classList.remove('active');
+        }
+    });
+}
+
+// Initialize everything
+document.addEventListener('DOMContentLoaded', function() {
+    initTheme();
+    initNotifications();
+    initUserDropdown();
+    
+    // Simulate new notification every 30 seconds
+    setInterval(() => {
+        simulateNewNotification();
+    }, 30000);
+});
+
+// Simulate new notification
+function simulateNewNotification() {
+    const notifications = [
+        {icon: 'cart', title: 'Yangi buyurtma', text: 'Yangi mijoz buyurtma berdi'},
+        {icon: 'payment', title: 'To\'lov muvaffaqiyatli', text: 'To\'lov tasdiqlandi'},
+        {icon: 'user', title: 'Yangi mijoz', text: 'Yangi foydalanuvchi ro\'yxatdan o\'tdi'},
+        {icon: 'alert', title: 'Chegirma yangilandi', text: 'Mahsulotlar uchun yangi chegirma'}
+    ];
+    
+    const randomNotif = notifications[Math.floor(Math.random() * notifications.length)];
+    
+    // Update count
+    const countElement = document.querySelector('.notification-count');
+    if (countElement) {
+        const currentCount = parseInt(countElement.textContent);
+        countElement.textContent = currentCount + 1;
+        countElement.style.display = 'flex';
+        document.querySelector('.notification-pulse').style.display = 'block';
+        
+        // Add notification animation
+        countElement.style.animation = 'none';
+        setTimeout(() => {
+            countElement.style.transform = 'scale(1.3)';
+            setTimeout(() => {
+                countElement.style.transform = 'scale(1)';
+            }, 300);
+        }, 10);
+    }
+}
+
+// Toast notification function
+function showToast(message, type = 'info') {
+    // Your existing toast implementation
+    console.log(`${type}: ${message}`);
+}
+    </script>
+</body>
+
+</html>
